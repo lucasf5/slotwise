@@ -62,12 +62,16 @@ services:
   worker:
     <<: *api
     command: ["php", "artisan", "queue:work", "--tries=5", "--max-time=3600"]
+    healthcheck:
+      disable: true
     depends_on:
       api: { condition: service_healthy }
 
   scheduler:
     <<: *api
     command: ["php", "artisan", "schedule:work"]
+    healthcheck:
+      disable: true
     depends_on:
       api: { condition: service_healthy }
 

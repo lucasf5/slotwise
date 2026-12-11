@@ -6,7 +6,9 @@ COPY . .
 RUN composer dump-autoload --optimize --classmap-authoritative --no-dev
 
 FROM dunglas/frankenphp:1-php8.3-alpine
-RUN install-php-extensions pdo_pgsql redis intl pcntl opcache
+RUN install-php-extensions pdo_pgsql redis intl pcntl opcache \
+    && apk add --no-cache libcap \
+    && setcap -r /usr/local/bin/frankenphp
 WORKDIR /app
 COPY --from=vendor /app /app
 COPY docker/php.ini $PHP_INI_DIR/conf.d/zz-slotwise.ini

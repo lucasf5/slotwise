@@ -1,0 +1,87 @@
+name: slotwise
+
+x-api: &api
+  build: ./backend
+  environment: &api-env
+    APP_NAME: Slotwise
+    APP_URL: http://localhost:8080
+    APP_KEY: ${APP_KEY:-}
+    DB_CONNECTION: pgsql
+    DB_HOST: postgres
+    DB_DATABASE: slotwise
+    DB_USERNAME: slotwise
+    DB_PASSWORD: ${DB_PASSWORD:-slotwise}
+    REDIS_HOST: redis
+    CACHE_STORE: redis
+    QUEUE_CONNECTION: redis
+    SESSION_DRIVER: redis
+    SANCTUM_STATEFUL_DOMAINS: localhost:8080
+    PAYMENTS_DRIVER: fake
+    PAYMENTS_WEBHOOK_SECRET: ${PAYMENTS_WEBHOOK_SECRET:-local-webhook-secret}
+  volumes:
+    - app-key:/var/lib/slotwise
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: slotwise
+      POSTGRES_USER: slotwise
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-slotwise}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U slotwise -d slotwise"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    <<: *api
+    environment:
+      <<: *api-env
+      RUN_MIGRATIONS: "true"
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/up >/dev/null || exit 1"]
+      interval: 5s
+      retries: 30
+
+  worker:
+    <<: *api
+    command: ["php", "artisan", "queue:work", "--tries=5", "--max-time=3600"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  scheduler:
+    <<: *api
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_DEMO_MODE: "true"
+    ports:
+      - "8080:8080"
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  app-key:

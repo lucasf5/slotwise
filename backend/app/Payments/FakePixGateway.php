@@ -45,6 +45,8 @@ final readonly class FakePixGateway implements PaymentGateway
 
     public function verifySignature(string $payload, ?string $signature): bool
     {
-        return $signature !== null && hash_equals($this->sign($payload), $signature);
+        return $this->webhookSecret !== ''
+            && $signature !== null
+            && hash_equals($this->sign($payload), $signature);
     }
 }

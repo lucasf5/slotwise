@@ -116,11 +116,11 @@ VITE_DEMO_MODE=true npm run dev
 ### Tests
 
 ```bash
-cd backend && php artisan test        # 38 tests: tenancy, booking races, webhooks, expiry, reminders
+cd backend && php artisan test        # 39 tests: tenancy, booking races, webhooks, expiry, reminders
 cd frontend && npm test               # booking flow, slot grid, timezone formatting
 ```
 
-The API suite runs against PostgreSQL because it exercises the exclusion constraint. CI runs Pint, both test suites, a production build and a `docker compose` smoke test on every push.
+The API suite runs against PostgreSQL because it exercises the exclusion constraint. CI runs Pint, both test suites, a production build, and a `docker compose` smoke test that books a slot, pays it through the sandbox, signs in and waits for the worker to send the confirmation.
 
 ## Roadmap
 

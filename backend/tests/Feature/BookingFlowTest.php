@@ -14,6 +14,7 @@ use App\Models\Service;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\WebhookEvent;
+use App\Payments\PaymentGateway;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -179,6 +180,19 @@ final class BookingFlowTest extends TestCase
             ->assertUnauthorized();
 
         $this->assertSame(0, WebhookEvent::query()->count());
+    }
+
+    #[Test]
+    public function webhooks_are_rejected_when_no_secret_is_configured(): void
+    {
+        $bookingId = $this->book('2030-03-05T12:00:00Z')->json('data.id');
+        config()->set('slotwise.payments.webhook_secret', null);
+        $this->app->forgetInstance(PaymentGateway::class);
+
+        $payload = $this->webhookPayload('evt_1', $this->referenceFor($bookingId));
+        $unsignedSignature = hash_hmac('sha256', json_encode($payload, JSON_THROW_ON_ERROR), '');
+
+        $this->postJson('/api/webhooks/payments', $payload, ['X-Signature' => $unsignedSignature])->assertUnauthorized();
     }
 
     #[Test]

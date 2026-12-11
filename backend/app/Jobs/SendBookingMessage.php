@@ -6,6 +6,7 @@ use App\Messaging\MessageTemplate;
 use App\Messaging\MessagingGateway;
 use App\Models\Booking;
 use App\Models\OutboundMessage;
+use App\Tenancy\TenantContext;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
@@ -23,12 +24,20 @@ final class SendBookingMessage implements ShouldQueue
         public readonly MessageTemplate $template,
     ) {}
 
-    public function handle(MessagingGateway $gateway): void
+    public function handle(MessagingGateway $gateway, TenantContext $context): void
     {
-        $booking = Booking::acrossTenants()
-            ->with(['tenant', 'customer', 'service', 'professional'])
-            ->findOrFail($this->bookingId);
+        $booking = Booking::acrossTenants()->with('tenant')->findOrFail($this->bookingId);
+        $context->set($booking->tenant);
 
+        try {
+            $this->deliver($booking->load(['customer', 'service', 'professional']), $gateway);
+        } finally {
+            $context->clear();
+        }
+    }
+
+    private function deliver(Booking $booking, MessagingGateway $gateway): void
+    {
         $message = OutboundMessage::acrossTenants()->firstOrCreate(
             [
                 'booking_id' => $booking->id,

@@ -15,6 +15,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Models\WebhookEvent;
 use App\Payments\PaymentGateway;
+use App\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -238,6 +239,23 @@ final class BookingFlowTest extends TestCase
         $this->assertSame(MessageTemplate::BookingConfirmed->value, $message->template);
         $this->assertNotNull($message->sent_at);
         $this->assertStringContainsString('05/03/2030 às 09:00', $message->body);
+    }
+
+    #[Test]
+    public function a_queue_worker_delivers_confirmations_without_request_context(): void
+    {
+        Queue::fake();
+        $bookingId = $this->book('2030-03-05T12:00:00Z')->json('data.id');
+        $this->postJson("/api/public/{$this->tenant->slug}/bookings/{$bookingId}/simulate-payment")->assertOk();
+        $this->app->make(TenantContext::class)->clear();
+
+        Queue::pushed(SendBookingMessage::class)->each(fn (SendBookingMessage $job) => $this->app->call([$job, 'handle']));
+
+        $message = OutboundMessage::acrossTenants()->sole();
+        $this->assertNotNull($message->sent_at);
+        $this->assertSame($this->tenant->id, $message->tenant_id);
+        $this->assertStringContainsString('Cliente Teste', $message->body);
+        $this->assertNull($this->app->make(TenantContext::class)->id());
     }
 
     #[Test]

@@ -116,7 +116,7 @@ VITE_DEMO_MODE=true npm run dev
 ### Tests
 
 ```bash
-cd backend && php artisan test        # 39 tests: tenancy, booking races, webhooks, expiry, reminders
+cd backend && php artisan test        # 40 tests: tenancy, booking races, webhooks, expiry, reminders
 cd frontend && npm test               # booking flow, slot grid, timezone formatting
 ```
 

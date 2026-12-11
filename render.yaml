@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: slotwise-api
+    runtime: docker
+    plan: free
+    region: virginia
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: APP_NAME
+        value: Slotwise
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: portfolio-db
+          property: connectionString
+      - key: DB_SCHEMA
+        value: slotwise
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: SANCTUM_STATEFUL_DOMAINS
+        value: slotwise-lucasf5.vercel.app
+      - key: PAYMENTS_DRIVER
+        value: fake
+      - key: PAYMENTS_WEBHOOK_SECRET
+        generateValue: true
+      - key: RUN_MIGRATIONS
+        value: "true"
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: RUN_EMBEDDED_WORKERS
+        value: "true"

@@ -2,8 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://slotwise-api.onrender.com/api/:path*" },
-    { "source": "/sanctum/:path*", "destination": "https://slotwise-api.onrender.com/sanctum/:path*" },
+    { "source": "/api/:path*", "destination": "https://slotwise-api-8ls4.onrender.com/api/:path*" },
+    { "source": "/sanctum/:path*", "destination": "https://slotwise-api-8ls4.onrender.com/sanctum/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

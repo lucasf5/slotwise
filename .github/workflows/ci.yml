@@ -74,11 +74,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker compose up --build --detach --wait --wait-timeout 300
-      - name: Book an appointment through the public API
-        run: |
-          set -euo pipefail
-          curl -fsS http://localhost:8080/up > /dev/null
-          curl -fsS http://localhost:8080/api/public/studio-aurora | jq -e '.data.services | length > 0'
+      - name: Book, pay and confirm through the running stack
+        run: ./scripts/smoke-test.sh http://localhost:8080
       - if: failure()
         run: docker compose logs
       - if: always()

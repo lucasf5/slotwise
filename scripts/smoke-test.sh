@@ -49,7 +49,7 @@ curl -fsS -b "$JAR" -c "$JAR" -X POST "$BASE_URL/api/auth/login" \
 step "Wait for the worker to send the WhatsApp confirmation"
 for attempt in $(seq 1 30); do
   sent="$(curl -fsS -b "$JAR" -H "Referer: $BASE_URL/painel" -H 'Accept: application/json' "$BASE_URL/api/dashboard" \
-    | jq '[.data.recent_messages[] | select(.template == "booking_confirmed" and .sent_at != null)] | length')"
+    | jq '[.data.recent_messages[] | select(.template == "booking_confirmed" and .sent_at != null and (.body | contains("Smoke Test")))] | length')"
   [ "$sent" -ge 1 ] && break
   sleep 2
 done

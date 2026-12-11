@@ -13,7 +13,7 @@ fi
 
 if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
   php artisan migrate --force --no-interaction
-  if [ "${SEED_DEMO_DATA:-false}" = "true" ] && [ "$(php artisan tinker --execute='echo App\Models\Tenant::query()->count();')" = "0" ]; then
+  if [ "${SEED_DEMO_DATA:-false}" = "true" ]; then
     php artisan db:seed --force --no-interaction
   fi
 fi

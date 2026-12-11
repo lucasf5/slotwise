@@ -13,6 +13,10 @@ class DatabaseSeeder extends Seeder
 {
     public function run(TenantContext $context): void
     {
+        if (Tenant::query()->where('slug', 'studio-aurora')->exists()) {
+            return;
+        }
+
         $tenant = Tenant::query()->create([
             'name' => 'Studio Aurora',
             'slug' => 'studio-aurora',

@@ -18,7 +18,7 @@ export function Button({ variant = 'primary', busy = false, disabled, className 
     <button
       disabled={disabled || busy}
       aria-busy={busy || undefined}
-      className={`inline-flex items-center justify-center rounded-md px-4 py-2.5 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex items-center justify-center rounded-md px-4 py-2.5 font-medium transition-[color,background-color,box-shadow,transform] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
       {...props}
     >
       {children}

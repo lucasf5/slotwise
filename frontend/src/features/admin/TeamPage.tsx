@@ -103,7 +103,7 @@ function ProfessionalEditor({ professional, services, onDone }: EditorProps) {
             <li key={index} className="flex flex-wrap items-center gap-2">
               <select
                 aria-label="Dia da semana"
-                className="rounded-md border border-line bg-white px-3 py-2"
+                className="rounded-md border border-field bg-white px-3 py-2"
                 value={window.weekday}
                 onChange={(event) => updateWindow(index, { weekday: Number(event.target.value) })}
               >
@@ -116,7 +116,7 @@ function ProfessionalEditor({ professional, services, onDone }: EditorProps) {
               <input
                 type="time"
                 aria-label="Início"
-                className="rounded-md border border-line px-3 py-2 tabular-nums"
+                className="rounded-md border border-field px-3 py-2 tabular-nums"
                 value={window.starts_at}
                 onChange={(event) => updateWindow(index, { starts_at: event.target.value })}
               />
@@ -124,7 +124,7 @@ function ProfessionalEditor({ professional, services, onDone }: EditorProps) {
               <input
                 type="time"
                 aria-label="Fim"
-                className="rounded-md border border-line px-3 py-2 tabular-nums"
+                className="rounded-md border border-field px-3 py-2 tabular-nums"
                 value={window.ends_at}
                 onChange={(event) => updateWindow(index, { ends_at: event.target.value })}
               />

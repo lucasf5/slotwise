@@ -10,6 +10,7 @@
   --color-leaf-deep: #1f7a4c;
   --color-amber: #e9a23b;
   --color-line: #d4dbd2;
+  --color-field: #7a877b;
   --color-rust: #b5462f;
 }
 
@@ -23,7 +24,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-leaf);
+    outline: 3px solid var(--color-leaf-deep);
     outline-offset: 2px;
   }
 

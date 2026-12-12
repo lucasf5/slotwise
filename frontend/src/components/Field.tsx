@@ -22,7 +22,7 @@ export function Field({ label, error, hint, className = '', ref, ...props }: Fie
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className="w-full rounded-md border border-line bg-white px-3 py-2.5 text-base outline-none transition-colors focus:border-forest aria-invalid:border-rust"
+        className="w-full rounded-md border border-field bg-white px-3 py-2.5 text-base transition-colors focus:border-forest aria-invalid:border-rust"
         {...props}
       />
       {error ? (
